@@ -93,7 +93,7 @@
 }
 .dashboard-welcome {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 250px;
+  grid-template-columns: minmax(0, 1fr) minmax(230px, 34%);
   background: linear-gradient(115deg, #342643, #44304b);
   color: #f6edf9;
   border: 1px solid #594262;
@@ -223,7 +223,7 @@
 }
 @media (max-width: 1050px) {
   .dashboard-welcome {
-    grid-template-columns: minmax(0, 1fr) 200px;
+    grid-template-columns: minmax(0, 1fr) minmax(200px, 34%);
   }
   .dashboard-welcome-copy {
     padding: 23px;
@@ -271,5 +271,46 @@
   }
   .dashboard-app .event-row .event-meta {
     font-size: 12px;
+  }
+}
+
+/* Dashboard scrollbar and muted copy stay visible in both themes. */
+html {
+  scrollbar-color: #a89bbd transparent;
+  scrollbar-width: thin;
+}
+html::-webkit-scrollbar {
+  width: 10px;
+}
+html::-webkit-scrollbar-track {
+  background: var(--background);
+}
+html::-webkit-scrollbar-thumb {
+  background: #a89bbd;
+  border: 3px solid var(--background);
+  border-radius: 999px;
+}
+.dark {
+  --muted: #b8bbce;
+}
+.dark .dashboard-welcome .landing-label {
+  color: #f1d5ee;
+}
+.dark .dashboard-welcome p {
+  color: #f0e5f1;
+}
+.dark .dashboard-welcome a {
+  color: #ffe0cc;
+}
+@media (max-width: 540px) {
+  .dashboard-welcome {
+    grid-template-columns: 1fr;
+  }
+  .dashboard-welcome-image {
+    height: 170px;
+    grid-row: 1;
+  }
+  .dashboard-welcome-copy {
+    grid-row: 2;
   }
 }

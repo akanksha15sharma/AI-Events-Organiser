@@ -161,9 +161,10 @@
   gap: 10px;
   color: #fff;
   padding: 0 12px;
-  font-size: 26px;
-  letter-spacing: -1px;
+  font-size: 23px;
+  letter-spacing: -0.4px;
   font-weight: 700;
+  white-space: nowrap;
 }
 .brand-symbol {
   height: 36px;
@@ -2759,4 +2760,36 @@ html.dark .appearance-dark {
   top: -8px;
   color: #edc47e;
   font-size: 13px;
+}
+
+/* Keep the Occasio wordmark legible in the narrow fixed sidebar. */
+.brand-symbol {
+  width: 42px;
+  height: 42px;
+  flex: none;
+  border-radius: 13px;
+  background: linear-gradient(145deg, #8768e5, #b082d5);
+}
+.brand-symbol .brand-o {
+  width: 27px;
+  height: 27px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: white;
+  font:
+    700 16px/1 Arial,
+    sans-serif;
+  letter-spacing: 0;
+}
+.brand-symbol .brand-o span {
+  position: absolute;
+  right: -6px;
+  top: -6px;
+  color: #f4cf83;
+  font-size: 11px;
+}
+.brand > span:last-child {
+  min-width: 0;
 }

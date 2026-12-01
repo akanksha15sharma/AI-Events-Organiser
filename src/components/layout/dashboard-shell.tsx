@@ -30,10 +30,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           </span>
           <span />
         </span>
-        <span>
-          Occasio
-          <span className="brand-ai">EVERY OCCASION, PERFECTLY PLANNED.</span>
-        </span>
+        <span>Occasio</span>
       </Link>
       <div className="workspace-switch">
         <span className="workspace-icon">A</span>
@@ -60,7 +57,6 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           >
             <Icon size={19} />
             <span>{label}</span>
-            {label === "AI Planner" && <span className="nav-new">NEW</span>}
             {label === "Tasks" && (
               <span className="nav-count">
                 {tasks.filter((task) => !task.done).length}

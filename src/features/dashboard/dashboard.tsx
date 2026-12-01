@@ -30,6 +30,9 @@ export function Dashboard() {
   const { events, tasks, setCreateOpen, profile, now, hydrated } =
     useWorkspace()
   const upcomingEvents = selectUpcoming(events, now)
+  const hour = Number(now.slice(11, 13))
+  const greeting =
+    hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening"
   const complete = tasks.filter((task) => task.done).length
   const {
     budget: allocated,
@@ -83,8 +86,7 @@ export function Dashboard() {
             <span /> YOUR WORKSPACE, AT A GLANCE
           </div>
           <h1>
-            Good morning, {profile.name}{" "}
-            <span className="greeting-spark">✦</span>
+            {greeting}, {profile.name} <span className="greeting-spark">✦</span>
           </h1>
           <p>Great events start with a little clarity. Here’s yours.</p>
         </div>
