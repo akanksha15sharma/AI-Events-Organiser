@@ -6,7 +6,7 @@ const policies = {
   Privacy:
     "This is a frontend-only demonstration. Events, custom covers, tasks, attendee RSVPs, check-ins, expense records and workspace preferences are saved in versioned browser local storage on this device. The theme is stored separately by next-themes. Saved planner drafts, including their briefs, also remain in this browser. Deleting site data removes browser records; there is no account sync or server backup. There is no connected account, application database, analytics service or AI provider. Images are bundled locally. The browser may prefetch application pages for navigation.",
   "About this demo":
-    "AI Event Organiser is a demonstration workspace for exploring event planning interfaces. Events, people, budgets and photography are illustrative. The AI Planner uses a local template, not an AI model. No bookings, tickets, payment processing, invitations or email services are connected.",
+    "Occasio is a demonstration workspace for exploring event planning interfaces. Events, people, budgets and photography are illustrative. The AI Planner uses a local template, not an AI model. No bookings, tickets, payment processing, invitations or email services are connected.",
   "Image credits":
     "The conference, garden celebration and workshop photographs were AI-generated specifically for this project. They depict illustrative scenes, not the actual demo venues, events or attendees. They are stored in the project so viewing them does not depend on an external image provider.",
 }
@@ -27,7 +27,7 @@ export function LandingFooter() {
                 <CalendarDays size={23} />
               </span>
               <strong>
-                Event Organiser<small>MADE FOR THE MOMENTS</small>
+                Occasio<small>EVERY OCCASION, PERFECTLY PLANNED.</small>
               </strong>
             </Link>
             <p>
@@ -85,7 +85,7 @@ export function LandingFooter() {
           </div>
         </div>
         <div className="footer-bottom">
-          <p>© 2026 AI Event Organiser. Made for bringing people together.</p>
+          <p>© 2026 Occasio. Every occasion, perfectly planned.</p>
           <div>
             <button onClick={() => openPolicy("Privacy")}>Privacy</button>
             <button onClick={() => openPolicy("Image credits")}>

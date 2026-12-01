@@ -14,16 +14,12 @@ export function LandingHeader() {
   return (
     <header className="landing-header">
       <div className="landing-nav-wrap">
-        <Link
-          href="/"
-          className="landing-logo"
-          aria-label="AI Event Organiser home"
-        >
+        <Link href="/" className="landing-logo" aria-label="Occasio home">
           <span>
             <CalendarDays size={23} />
           </span>
           <strong>
-            Event Organiser<small>MADE FOR THE MOMENTS</small>
+            Occasio<small>EVERY OCCASION, PERFECTLY PLANNED.</small>
           </strong>
         </Link>
         <nav

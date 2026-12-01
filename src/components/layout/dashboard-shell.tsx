@@ -12,7 +12,6 @@ import {
   Search,
   Sparkles,
   X,
-  CalendarDays,
   House,
 } from "lucide-react"
 import { ThemeToggle } from "@/components/theme-toggle"
@@ -26,11 +25,14 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
     <>
       <Link href="/dashboard" className="brand" onClick={onNavigate}>
         <span className="brand-symbol">
-          <CalendarDays size={23} />
+          <span className="brand-o">
+            O<span>✦</span>
+          </span>
           <span />
         </span>
         <span>
-          Event Organiser<span className="brand-ai">AI WORKSPACE</span>
+          Occasio
+          <span className="brand-ai">EVERY OCCASION, PERFECTLY PLANNED.</span>
         </span>
       </Link>
       <div className="workspace-switch">

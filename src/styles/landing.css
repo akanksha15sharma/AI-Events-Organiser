@@ -3092,3 +3092,18 @@ html {
     white-space: normal;
   }
 }
+.landing-logo > span:first-child {
+  display: grid;
+  place-items: center;
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: -2px;
+  color: #a88deb;
+}
+.landing-logo > span:first-child::after {
+  content: "✦";
+  position: absolute;
+  font-size: 10px;
+  color: #edc47e;
+  transform: translate(12px, -12px);
+}

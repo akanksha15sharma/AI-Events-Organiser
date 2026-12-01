@@ -1,5 +1,6 @@
 export const siteConfig = {
-  name: "AI Event Organiser",
+  name: "Occasio",
+  tagline: "Every occasion, perfectly planned.",
   description:
-    "An application for AI-assisted event planning and organisation.",
+    "Every occasion, perfectly planned. Plan events, people, schedules and budgets in one thoughtful workspace.",
 } as const

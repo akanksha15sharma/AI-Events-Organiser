@@ -2742,3 +2742,21 @@ html.dark .appearance-dark {
   border: 0;
   color: #b7a1d9;
 }
+.brand-o {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 29px;
+  height: 29px;
+  border: 3px solid #a88deb;
+  border-radius: 50%;
+  font-size: 0;
+  flex: none;
+}
+.brand-o > span {
+  position: absolute;
+  right: -6px;
+  top: -8px;
+  color: #edc47e;
+  font-size: 13px;
+}
