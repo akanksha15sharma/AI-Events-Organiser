@@ -2793,3 +2793,69 @@ html.dark .appearance-dark {
 .brand > span:last-child {
   min-width: 0;
 }
+
+.auth-page {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: radial-gradient(
+    ellipse at top left,
+    var(--violet-surface),
+    var(--background) 58%
+  );
+}
+.auth-card {
+  width: min(100%, 460px);
+  padding: clamp(24px, 5vw, 42px);
+}
+.auth-card h1 {
+  margin: 22px 0 8px;
+}
+.auth-card > p,
+.auth-card > small {
+  color: var(--muted);
+}
+.auth-card form {
+  display: grid;
+  gap: 17px;
+  margin: 24px 0;
+}
+.auth-card label {
+  display: grid;
+  gap: 7px;
+  font-size: 13px;
+}
+.auth-card input {
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--background);
+  color: var(--foreground);
+}
+.auth-card .primary-button {
+  justify-content: center;
+}
+.auth-brand {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--primary);
+}
+.auth-loading {
+  min-height: 60svh;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+.account-menu {
+  display: grid;
+  gap: 12px;
+  min-width: 230px;
+}
+.account-menu small {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.account-menu a {
+  font-size: 13px;
+}

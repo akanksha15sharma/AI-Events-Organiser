@@ -37,7 +37,7 @@ export function FeaturePreview() {
           <span className="preview-live-dot" />
           An actual workspace preview
         </span>
-        <Link href="/dashboard">Open dashboard</Link>
+        <Link href="/sign-in">Open dashboard</Link>
       </div>
       {error && (
         <p className="form-error" role="alert">

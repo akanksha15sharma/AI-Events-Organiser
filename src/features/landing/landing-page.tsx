@@ -51,7 +51,7 @@ export function LandingPage() {
                   <Sparkles size={17} />
                   Find your starting point
                 </Link>
-                <Link href="/dashboard" className="landing-outline-button">
+                <Link href="/sign-up" className="landing-outline-button">
                   <LayoutGrid size={17} />
                   Explore the workspace
                 </Link>
@@ -391,7 +391,7 @@ export function LandingPage() {
                 <em>Thoughtful answers.</em>
               </h2>
               <p>Here’s what to know before you start making plans.</p>
-              <Link href="/dashboard" className="landing-outline-button">
+              <Link href="/sign-up" className="landing-outline-button">
                 Explore for yourself
               </Link>
             </div>
@@ -429,7 +429,7 @@ export function LandingPage() {
                   <Sparkles size={17} />
                   Start something memorable
                 </Link>
-                <Link href="/dashboard" className="final-cta-secondary">
+                <Link href="/sign-in" className="final-cta-secondary">
                   Take a look inside
                 </Link>
               </div>

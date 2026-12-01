@@ -34,15 +34,12 @@ export function LandingHeader() {
         </nav>
         <div className="landing-nav-actions">
           <ThemeToggle />
-          <Link href="/dashboard" className="landing-nav-dashboard">
-            My workspace
+          <Link href="/sign-in" className="landing-nav-dashboard">
+            Sign in
           </Link>
-          <Link
-            href="/ai-planner"
-            className="landing-button landing-button-small"
-          >
+          <Link href="/sign-up" className="landing-button landing-button-small">
             <Sparkles size={15} />
-            Start planning
+            Get started
           </Link>
           <button
             className="icon-button landing-menu-button"
@@ -78,11 +75,11 @@ export function LandingHeader() {
               {link.label}
             </a>
           ))}
-          <Link href="/dashboard" onClick={() => drawer.current?.close()}>
-            My workspace
+          <Link href="/sign-in" onClick={() => drawer.current?.close()}>
+            Sign in
           </Link>
-          <Link href="/ai-planner" onClick={() => drawer.current?.close()}>
-            AI Planner
+          <Link href="/sign-up" onClick={() => drawer.current?.close()}>
+            Create account
           </Link>
         </nav>
       </dialog>

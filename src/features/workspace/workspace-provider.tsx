@@ -12,6 +12,13 @@ import type { PlannerPlan, ApplyPlanOptions } from "../planner/planner-types"
 import { applyRecordCommand } from "./management-model"
 import { applyEventCommand } from "./workspace-model"
 import {
+  createDemoSession,
+  DEMO_SESSION_KEY,
+  restoreDemoSession,
+  signOutDemo,
+  synchronizeProfile,
+} from "./auth-model"
+import {
   subscribe,
   getSnapshot,
   getServerSnapshot,
@@ -47,6 +54,33 @@ function useWorkspaceState() {
   const [deleteRevision, setDeleteRevision] = useState<number | undefined>()
   const [eventCategory, setEventCategory] = useState("All categories")
   const [notice, setNotice] = useState("")
+  const [session, setSession] = useState<{
+    name: string
+    email: string
+  } | null>(null)
+  const [sessionReady, setSessionReady] = useState(false)
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      try {
+        setSession(restoreDemoSession(localStorage))
+      } catch {}
+      setSessionReady(true)
+    }, 0)
+    return () => window.clearTimeout(timer)
+  }, [])
+  function signIn(name: string, email: string) {
+    const next = createDemoSession(name, email)
+    localStorage.setItem(DEMO_SESSION_KEY, JSON.stringify(next))
+    setSession(next)
+    commitWorkspace((data) => ({
+      ...data,
+      profile: synchronizeProfile(data.profile, next),
+    }))
+  }
+  function signOut() {
+    signOutDemo(localStorage)
+    setSession(null)
+  }
   function setCreateOpen(open: boolean) {
     rawSetCreateOpen(open)
     setCreateDefaults({})
@@ -233,12 +267,21 @@ function useWorkspaceState() {
   }
   function setProfile(value: Profile) {
     commitWorkspace((data) => ({ ...data, profile: value }))
+    if (session) {
+      const next = { name: value.name, email: value.email }
+      localStorage.setItem(DEMO_SESSION_KEY, JSON.stringify(next))
+      setSession(next)
+    }
   }
   return {
     events,
     tasks,
     attendees,
     profile,
+    session,
+    sessionReady,
+    signIn,
+    signOut,
     expenses,
     plans,
     plannerEventId,

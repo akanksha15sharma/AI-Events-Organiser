@@ -96,12 +96,13 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
 }
 
 export function DashboardShell({ children }: { children: ReactNode }) {
-  const { search, setSearch, setCreateOpen, profile } = useWorkspace()
+  const { search, setSearch, setCreateOpen, profile, signOut } = useWorkspace()
   const pathname = usePathname()
   const router = useRouter()
   const mobileDialog = useRef<HTMLDialogElement>(null)
   const [notifications, setNotifications] = useState(false)
   const [help, setHelp] = useState(false)
+  const [accountOpen, setAccountOpen] = useState(false)
   function handleSearch(event: FormEvent) {
     event.preventDefault()
     router.push("/events")
@@ -218,13 +219,35 @@ export function DashboardShell({ children }: { children: ReactNode }) {
               )}
             </div>
             <span className="topbar-divider" />
-            <Link
-              href="/settings"
-              aria-label="Open profile settings"
-              className="avatar topbar-avatar"
-            >
-              {profile.name.slice(0, 2).toUpperCase()}
-            </Link>
+            <div className="popover-anchor">
+              <button
+                className="avatar topbar-avatar"
+                aria-label="Account menu"
+                aria-expanded={accountOpen}
+                onClick={() => setAccountOpen(!accountOpen)}
+              >
+                {profile.name.slice(0, 2).toUpperCase()}
+              </button>
+              {accountOpen && (
+                <div className="header-popover account-menu">
+                  <strong>{profile.name}</strong>
+                  <small>{profile.email}</small>
+                  <Link href="/settings" onClick={() => setAccountOpen(false)}>
+                    Edit profile
+                  </Link>
+                  <button
+                    className="text-button"
+                    onClick={() => {
+                      signOut()
+                      router.replace("/")
+                    }}
+                  >
+                    Sign out
+                  </button>
+                  <small>Demo session · stored in this browser</small>
+                </div>
+              )}
+            </div>
           </div>
         </header>
         <main id="main-content" tabIndex={-1} className="page-content">
