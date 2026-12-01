@@ -1,0 +1,180 @@
+"use client"
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react"
+import { applyEventCommand } from "./workspace-model"
+import {
+  subscribe,
+  getSnapshot,
+  getServerSnapshot,
+  connectWorkspace,
+  commitWorkspace,
+  retrySave,
+} from "./workspace-store"
+import type { EventDraftDefaults, EventInput, Profile } from "./types"
+function useWorkspaceState() {
+  const snapshot = useSyncExternalStore(
+    subscribe,
+    getSnapshot,
+    getServerSnapshot
+  )
+  useEffect(connectWorkspace, [])
+  const { events, tasks, attendees, profile } = snapshot.data
+  const [search, setSearch] = useState("")
+  const [createOpen, rawSetCreateOpen] = useState(false)
+  const [createDefaults, setCreateDefaults] = useState<EventDraftDefaults>({})
+  const [editingId, setEditingId] = useState<string | null>(null)
+  const [editingRevision, setEditingRevision] = useState<number | undefined>()
+  const [deleteId, setDeleteId] = useState<string | null>(null)
+  const [deleteRevision, setDeleteRevision] = useState<number | undefined>()
+  const [eventCategory, setEventCategory] = useState("All categories")
+  const [notice, setNotice] = useState("")
+  function setCreateOpen(open: boolean) {
+    rawSetCreateOpen(open)
+    setCreateDefaults({})
+    setEditingId(null)
+    setEditingRevision(undefined)
+  }
+  function openCreateEvent(defaults: EventDraftDefaults = {}) {
+    setCreateDefaults(defaults)
+    setEditingId(null)
+    setEditingRevision(undefined)
+    rawSetCreateOpen(true)
+  }
+  function openEditEvent(id: string) {
+    const event = events.find((item) => item.id === id)
+    if (!event) return
+    setCreateDefaults(event)
+    setEditingId(id)
+    setEditingRevision(event.revision)
+    rawSetCreateOpen(true)
+  }
+  function addEvent(input: EventInput) {
+    const id = crypto.randomUUID()
+    commitWorkspace((data) =>
+      applyEventCommand(data, {
+        type: "create",
+        input,
+        id,
+        now: new Date().toISOString(),
+      })
+    )
+    setNotice(`“${input.title}” was created.`)
+    return id
+  }
+  function updateEvent(id: string, input: EventInput) {
+    commitWorkspace((data) =>
+      applyEventCommand(data, {
+        type: "edit",
+        id,
+        input,
+        revision: editingRevision,
+        now: new Date().toISOString(),
+      })
+    )
+    setNotice(`“${input.title}” was updated.`)
+  }
+  function duplicateEvent(id: string) {
+    const newId = crypto.randomUUID()
+    commitWorkspace((data) =>
+      applyEventCommand(data, {
+        type: "duplicate",
+        id,
+        newId,
+        now: new Date().toISOString(),
+      })
+    )
+    setNotice(
+      "A fresh draft was created. Registrations and spending were reset; linked tasks and attendee profiles were not copied."
+    )
+    return newId
+  }
+  function requestDeleteEvent(id: string) {
+    const event = events.find((item) => item.id === id)
+    setDeleteId(id)
+    setDeleteRevision(event?.revision)
+  }
+  function deleteEvent(id: string) {
+    commitWorkspace((data) =>
+      applyEventCommand(data, { type: "delete", id, revision: deleteRevision })
+    )
+    setDeleteId(null)
+    setNotice(
+      "Event and its linked task/profile records were removed from this workspace."
+    )
+  }
+  function toggleTask(id: string) {
+    commitWorkspace((data) => ({
+      ...data,
+      tasks: data.tasks.map((task) =>
+        task.id === id ? { ...task, done: !task.done } : task
+      ),
+    }))
+  }
+  function confirmAttendee(id: string) {
+    commitWorkspace((data) => ({
+      ...data,
+      attendees: data.attendees.map((person) =>
+        person.id === id ? { ...person, status: "Confirmed" } : person
+      ),
+    }))
+  }
+  function setProfile(value: Profile) {
+    commitWorkspace((data) => ({ ...data, profile: value }))
+  }
+  return {
+    events,
+    tasks,
+    attendees,
+    profile,
+    setProfile,
+    search,
+    setSearch,
+    createOpen,
+    setCreateOpen,
+    createDefaults,
+    openCreateEvent,
+    editingId,
+    openEditEvent,
+    addEvent,
+    updateEvent,
+    duplicateEvent,
+    deleteId,
+    setDeleteId,
+    requestDeleteEvent,
+    deleteEvent,
+    eventCategory,
+    setEventCategory,
+    notice,
+    setNotice,
+    toggleTask,
+    confirmAttendee,
+    hydrated: snapshot.hydrated,
+    now: snapshot.now,
+    storageError: snapshot.storageError,
+    canRetry: snapshot.canRetry,
+    retrySave,
+  }
+}
+const WorkspaceContext = createContext<ReturnType<
+  typeof useWorkspaceState
+> | null>(null)
+export function WorkspaceProvider({ children }: { children: ReactNode }) {
+  const workspace = useWorkspaceState()
+  return (
+    <WorkspaceContext.Provider value={workspace}>
+      {children}
+    </WorkspaceContext.Provider>
+  )
+}
+export function useWorkspace() {
+  const context = useContext(WorkspaceContext)
+  if (!context)
+    throw new Error("useWorkspace must be used within WorkspaceProvider")
+  return context
+}

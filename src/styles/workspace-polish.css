@@ -1,0 +1,275 @@
+/* Workspace polish is scoped, preserving marketing and shared primitive behaviour. */
+.dashboard-app {
+  background-image: radial-gradient(
+    ellipse at 95% 0,
+    #ab8ce90b,
+    transparent 45%
+  );
+}
+.dashboard-app .topbar {
+  background: color-mix(in srgb, var(--card) 95%, transparent);
+  backdrop-filter: blur(16px);
+}
+.dashboard-app .stat-card {
+  background: linear-gradient(
+    140deg,
+    var(--card),
+    color-mix(in srgb, var(--violet-surface) 17%, var(--card))
+  );
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 0.25s,
+    border-color 0.25s,
+    box-shadow 0.25s;
+}
+.dashboard-app .stat-card::after {
+  content: "";
+  width: 80px;
+  height: 80px;
+  border: 14px solid #a48ae807;
+  border-radius: 50%;
+  position: absolute;
+  right: -35px;
+  bottom: -40px;
+  pointer-events: none;
+}
+.dashboard-app .stat-card:hover {
+  box-shadow: 0 9px 23px #7253990b;
+}
+.dashboard-app .panel {
+  box-shadow: 0 4px 18px #241c4504;
+}
+.dashboard-app .event-row {
+  transition: background 0.2s;
+}
+.dashboard-app .event-art {
+  width: 52px;
+  height: 56px;
+}
+.dashboard-app .event-art .event-photo {
+  border-radius: inherit;
+}
+.dashboard-app .event-row:hover .event-photo img {
+  transform: scale(1.1);
+}
+.dashboard-app .nav-item {
+  transition:
+    background 0.2s,
+    color 0.2s,
+    transform 0.2s;
+}
+.dashboard-app .nav-item:hover {
+  transform: translateX(2px);
+}
+.dashboard-app .nav-item.active {
+  background: linear-gradient(115deg, #7854d7, #6b50bb);
+}
+.dashboard-app .primary-button {
+  background: linear-gradient(115deg, #805cdb, #6f4bc8);
+  border-color: #7854d0;
+  transition:
+    box-shadow 0.2s,
+    transform 0.2s;
+}
+.dashboard-app .primary-button:hover {
+  box-shadow: 0 6px 16px #6c4eac25;
+  transform: translateY(-2px);
+}
+.dashboard-app .quick-actions > a,
+.dashboard-app .quick-actions > button {
+  transition: transform 0.2s;
+}
+.dashboard-app .quick-actions > a:hover,
+.dashboard-app .quick-actions > button:hover {
+  transform: translateX(3px);
+}
+.dashboard-app .ai-banner {
+  background: linear-gradient(
+    120deg,
+    var(--violet-surface),
+    color-mix(in srgb, var(--violet-surface) 55%, var(--card))
+  );
+}
+.dashboard-welcome {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 250px;
+  background: linear-gradient(115deg, #342643, #44304b);
+  color: #f6edf9;
+  border: 1px solid #594262;
+  border-radius: 13px;
+  overflow: hidden;
+  margin-bottom: 24px;
+  min-height: 165px;
+}
+.dashboard-welcome-copy {
+  padding: 25px 28px;
+  position: relative;
+  overflow: hidden;
+}
+.dashboard-welcome-copy::after {
+  content: "";
+  position: absolute;
+  width: 170px;
+  height: 170px;
+  border: 1px solid #ffffff12;
+  border-radius: 50%;
+  right: -70px;
+  top: -90px;
+  box-shadow: 0 0 0 30px #ffffff03;
+  pointer-events: none;
+}
+.dashboard-welcome .landing-label {
+  color: #d9b4d5;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+}
+.dashboard-welcome h2 {
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: -0.5px;
+  margin: 8px 0;
+}
+.dashboard-welcome h2 em {
+  font-family: Georgia, serif;
+  color: #efc5ad;
+  font-weight: 400;
+}
+.dashboard-welcome p {
+  font-size: 12px;
+  color: #d4bdd8;
+  line-height: 1.8;
+  max-width: 460px;
+}
+.dashboard-welcome a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #e6c0ac;
+  font-size: 13px;
+  margin-top: 13px;
+}
+.dashboard-welcome a:hover {
+  text-decoration: underline;
+}
+.dashboard-welcome-image {
+  position: relative;
+  min-height: 100%;
+}
+.dashboard-welcome-image::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #44304b, transparent 50%);
+}
+.dashboard-inspiration {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+.inspiration-card {
+  position: relative;
+  height: 145px;
+  border-radius: 10px;
+  overflow: hidden;
+  color: white;
+  display: block;
+}
+.inspiration-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 20%, #161021cc);
+}
+.inspiration-card > div:last-child {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  z-index: 2;
+}
+.inspiration-card strong {
+  font-size: 14px;
+  font-weight: 550;
+  display: block;
+}
+.inspiration-card span {
+  font-size: 12px;
+  color: #e5dbe9;
+  display: block;
+  margin-top: 6px;
+}
+.inspiration-card:hover img {
+  transform: scale(1.055);
+}
+.workspace-home-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #c9badf;
+  padding: 14px;
+  margin-top: 12px;
+  border-top: 1px solid #ffffff12;
+}
+.workspace-home-link:hover {
+  color: white;
+}
+.dashboard-app .event-detail-photo {
+  height: 175px;
+  border-radius: 10px;
+  margin-bottom: 20px;
+}
+@media (max-width: 1050px) {
+  .dashboard-welcome {
+    grid-template-columns: minmax(0, 1fr) 200px;
+  }
+  .dashboard-welcome-copy {
+    padding: 23px;
+  }
+  .dashboard-welcome h2 {
+    font-size: 23px;
+  }
+  .dashboard-inspiration {
+    gap: 12px;
+  }
+  .inspiration-card {
+    height: 135px;
+  }
+}
+@media (max-width: 540px) {
+  .dashboard-welcome {
+    grid-template-columns: 1fr;
+  }
+  .dashboard-welcome-image {
+    height: 150px;
+    grid-row: 1;
+  }
+  .dashboard-welcome-image::after {
+    background: linear-gradient(transparent 40%, #44304b);
+  }
+  .dashboard-welcome-copy {
+    padding: 18px 20px 22px;
+  }
+  .dashboard-welcome h2 {
+    font-size: 24px;
+  }
+  .dashboard-welcome .landing-label {
+    font-size: 10px;
+  }
+  .dashboard-inspiration {
+    grid-template-columns: 1fr;
+    gap: 13px;
+  }
+  .inspiration-card {
+    height: 155px;
+  }
+  .dashboard-app .event-art {
+    width: 43px;
+    height: 49px;
+  }
+  .dashboard-app .event-row .event-meta {
+    font-size: 12px;
+  }
+}
