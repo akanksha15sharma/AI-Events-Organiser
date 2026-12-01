@@ -1,3 +1,8 @@
+import type {
+  PlannerPlan,
+  ScheduleItem,
+  PlanningChecklistItem,
+} from "../planner/planner-types.ts"
 export type EventCategory =
   "Conference" | "Workshop" | "Networking" | "Celebration"
 export type EventStatus = "Confirmed" | "Draft" | "Completed" | "Cancelled"
@@ -20,6 +25,9 @@ export type OrganiserEvent = {
   updatedAt?: string
   revision?: number
   unlistedAttendees?: number
+  schedule?: ScheduleItem[]
+  planningChecklist?: PlanningChecklistItem[]
+  appliedPlanId?: string
 }
 export type EventInput = Omit<
   OrganiserEvent,
@@ -37,6 +45,8 @@ export type Task = {
   assignee?: string
   notes?: string
   revision?: number
+  planId?: string
+  planItemId?: string
 }
 export type Attendee = {
   id: string
@@ -65,6 +75,7 @@ export type WorkspaceData = {
   attendees: Attendee[]
   profile: Profile
   expenses: Expense[]
+  plans: PlannerPlan[]
 }
 
 export type Expense = {
@@ -86,6 +97,8 @@ export type Expense = {
   notes?: string
   revision: number
   isOpeningBalance?: boolean
+  planId?: string
+  planItemId?: string
 }
 export type AttendeeInput = Pick<
   Attendee,

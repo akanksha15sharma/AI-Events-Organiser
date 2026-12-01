@@ -269,6 +269,13 @@ export function applyRecordCommand(
     if (Object.keys(errors).length) throw new Error(Object.values(errors)[0])
     const common = {
       id: command.id,
+      ...(current?.eventId === command.input.eventId && "planId" in current
+        ? {
+            planId: current.planId,
+            planItemId:
+              "planItemId" in current ? current.planItemId : undefined,
+          }
+        : {}),
       revision: (current?.revision ?? 0) + 1,
       notes: command.input.notes?.trim() ?? "",
     }

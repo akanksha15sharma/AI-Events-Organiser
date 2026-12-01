@@ -73,3 +73,7 @@ The long landing page includes local event photographs, bento features, interact
 Attendees, tasks, calendar and budget now support event-scoped management and live record-derived charts. Guest RSVP/check-in updates reconcile registrations; paid ledger entries reconcile event spending. Existing browser data migrates to schema version 2 without losing its previous totals. See [management architecture, workflows and Mermaid diagrams](docs/management-workflows.md).
 
 The active `event-app` Git repository preserves the original scaffold history and targets `git@github.com:akanksha15sharma/AI-Events-Organiser.git`. The delivery workflow in `AGENTS.md` requires checks before committing and remote SHA verification after pushing.
+
+## Event-specific rule-based planner
+
+The planner now generates editable schedules, task suggestions, budget estimates and checklists from an existing event. Save a draft or review and apply selected parts to the shared workspace. Drafts and applied plans persist locally in schema version 3, with migrations from previous versions. See [planner architecture, workflow and interview preparation](docs/planner-workflows.md) for Mermaid diagrams, consistency rules and limitations.

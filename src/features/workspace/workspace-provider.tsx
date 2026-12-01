@@ -7,6 +7,8 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react"
+import { savePlannerDraft, applyPlannerPlan } from "../planner/planner-model"
+import type { PlannerPlan, ApplyPlanOptions } from "../planner/planner-types"
 import { applyRecordCommand } from "./management-model"
 import { applyEventCommand } from "./workspace-model"
 import {
@@ -32,7 +34,8 @@ function useWorkspaceState() {
     getServerSnapshot
   )
   useEffect(connectWorkspace, [])
-  const { events, tasks, attendees, expenses, profile } = snapshot.data
+  const { events, tasks, attendees, expenses, plans, profile } = snapshot.data
+  const [plannerEventId, setPlannerEventId] = useState("")
   const [recordDialog, setRecordDialog] = useState<RecordDialog | null>(null)
   const [recordDelete, setRecordDelete] = useState<RecordDialog | null>(null)
   const [search, setSearch] = useState("")
@@ -209,6 +212,25 @@ function useWorkspaceState() {
       person.revision
     )
   }
+  function savePlan(plan: PlannerPlan) {
+    const result = commitWorkspace(
+      (data) => savePlannerDraft(data, plan, new Date().toISOString()).data
+    )
+    setNotice(
+      "Planner draft updated in your workspace. Nothing was applied to the event yet."
+    )
+    return result.plans.find((item) => item.id === plan.id)!
+  }
+  function applyPlan(plan: PlannerPlan, options: ApplyPlanOptions) {
+    const result = commitWorkspace(
+      (data) =>
+        applyPlannerPlan(data, plan, options, new Date().toISOString()).data
+    )
+    setNotice(
+      "Selected plan sections were applied. Existing task and expense records were preserved; estimates are pending, not paid."
+    )
+    return result.plans.find((item) => item.id === plan.id)!
+  }
   function setProfile(value: Profile) {
     commitWorkspace((data) => ({ ...data, profile: value }))
   }
@@ -218,6 +240,11 @@ function useWorkspaceState() {
     attendees,
     profile,
     expenses,
+    plans,
+    plannerEventId,
+    setPlannerEventId,
+    savePlan,
+    applyPlan,
     recordDialog,
     setRecordDialog,
     recordDelete,

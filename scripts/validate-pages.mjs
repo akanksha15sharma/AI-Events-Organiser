@@ -169,3 +169,11 @@ for (const [route, markers] of Object.entries({
     )
 }
 console.log("PASS attendee, task, calendar and expense management controls")
+
+for (const marker of ["Rule-based planning", 'id="planner-event"']) {
+  assert.ok(
+    readPage("ai-planner").includes(marker),
+    `Planner control missing: ${marker}`
+  )
+}
+console.log("PASS planner event selector and rule-based disclosure")

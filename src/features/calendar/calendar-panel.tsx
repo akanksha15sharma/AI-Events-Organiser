@@ -266,6 +266,21 @@ export function CalendarPanel({
                   <Clock size={12} />
                   {event.time} · {event.status}
                 </small>
+                {expanded && Boolean(event.schedule?.length) && (
+                  <details className="calendar-plan-schedule">
+                    <summary>
+                      {event.schedule!.length} planned activities
+                    </summary>
+                    {event.schedule!.map((item) => (
+                      <p key={item.id}>
+                        <strong>
+                          {item.start}–{item.end}
+                        </strong>{" "}
+                        {item.title}
+                      </p>
+                    ))}
+                  </details>
+                )}
               </div>
               {expanded && <EventActions event={event} compact />}
             </div>

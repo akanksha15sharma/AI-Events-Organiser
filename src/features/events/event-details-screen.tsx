@@ -14,6 +14,7 @@ import { useWorkspace } from "@/features/workspace/workspace-provider"
 import { formatDate, formatMoney } from "@/features/workspace/demo-data"
 import { EventPhoto } from "@/components/media/event-photo"
 import { getEventImage } from "@/config/event-images"
+import { AppliedEventPlan } from "@/features/planner/applied-plan"
 import { EventActions } from "./event-actions"
 export function EventDetailsScreen() {
   const { eventId } = useParams<{ eventId: string }>()
@@ -211,6 +212,7 @@ export function EventDetailsScreen() {
           </div>
         </section>
       </div>
+      <AppliedEventPlan event={event} />
       <p className="record-meta">
         Last updated{" "}
         {event.updatedAt

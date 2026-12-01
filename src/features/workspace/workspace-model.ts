@@ -119,6 +119,7 @@ export function seedWorkspace(): WorkspaceData {
   return migrateLegacyWorkspace({
     events,
     expenses: [],
+    plans: [],
     tasks: demoTasks.map((task) => ({
       ...task,
       eventId: events.find((event) => event.title === task.event)?.id,
@@ -170,6 +171,7 @@ export function applyEventCommand(
       ...data,
       events: data.events.filter((event) => event.id !== command.id),
       expenses: data.expenses.filter((item) => item.eventId !== command.id),
+      plans: data.plans.filter((item) => item.eventId !== command.id),
       tasks: data.tasks.filter((task) => task.eventId !== command.id),
       attendees: data.attendees.filter(
         (person) => person.eventId !== command.id
@@ -252,6 +254,13 @@ export function applyEventCommand(
   const event: OrganiserEvent = {
     ...cleanInput(input),
     unlistedAttendees: input.attendees - confirmed,
+    ...(command.type === "edit"
+      ? {
+          schedule: current!.schedule,
+          planningChecklist: current!.planningChecklist,
+          appliedPlanId: current!.appliedPlanId,
+        }
+      : {}),
     id,
     createdAt: command.type === "edit" ? current!.createdAt : command.now,
     updatedAt: command.now,

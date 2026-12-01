@@ -67,7 +67,7 @@ export const faqs = [
   {
     question: "Is the AI Planner connected to a real AI model?",
     answer:
-      "This version is a frontend preview. The planner builds a local agenda, checklist and budget split from your inputs using a template. It does not contact an AI provider or send your brief to a server.",
+      "This version is a frontend preview. The planner uses event-specific local rules to generate editable schedules, tasks, checklists and budget estimates. You can save drafts and apply selected sections to your event and workspace. It does not contact an AI provider or send your brief to a server.",
   },
   {
     question: "Will my events be saved when I leave?",

@@ -1,4 +1,9 @@
 import {
+  parsePlannerPlan,
+  parseSchedule,
+  parseChecklist,
+} from "../planner/planner-schema.ts"
+import {
   migrateLegacyWorkspace,
   reconcileWorkspace,
   validRecordDate,
@@ -23,13 +28,23 @@ export function decodeWorkspace(raw: string): WorkspaceData {
   const envelope: unknown = JSON.parse(raw)
   if (
     !object(envelope) ||
-    (envelope.version !== 1 && envelope.version !== 2) ||
+    (envelope.version !== 1 &&
+      envelope.version !== 2 &&
+      envelope.version !== 3) ||
     !object(envelope.data)
   )
     throw new Error(
       "The saved workspace format is invalid or newer than this application."
     )
   const legacy = envelope.version === 1
+  const hasPlans = envelope.version === 3
+  if (
+    hasPlans &&
+    (!Array.isArray(envelope.data.plans) || envelope.data.plans.length > 1000)
+  )
+    throw new Error(
+      "Saved planner drafts are missing or exceed the supported limit."
+    )
   const data = envelope.data
   if (!legacy && !Array.isArray(data.expenses))
     throw new Error("Expense records are missing from this workspace.")
@@ -86,6 +101,18 @@ export function decodeWorkspace(raw: string): WorkspaceData {
       createdAt: value.createdAt,
       updatedAt: value.updatedAt,
       revision: value.revision,
+      schedule:
+        value.schedule === undefined
+          ? undefined
+          : parseSchedule(value.schedule),
+      planningChecklist:
+        value.planningChecklist === undefined
+          ? undefined
+          : parseChecklist(value.planningChecklist),
+      appliedPlanId:
+        typeof value.appliedPlanId === "string"
+          ? value.appliedPlanId
+          : undefined,
       unlistedAttendees:
         typeof value.unlistedAttendees === "number"
           ? value.unlistedAttendees
@@ -128,6 +155,9 @@ export function decodeWorkspace(raw: string): WorkspaceData {
       notes: typeof value.notes === "string" ? value.notes : "",
       revision: typeof value.revision === "number" ? value.revision : 1,
       priority: value.priority as "High" | "Medium" | "Low",
+      planId: typeof value.planId === "string" ? value.planId : undefined,
+      planItemId:
+        typeof value.planItemId === "string" ? value.planItemId : undefined,
     }
   })
   const attendees = data.attendees.map((value) => {
@@ -211,6 +241,15 @@ export function decodeWorkspace(raw: string): WorkspaceData {
           notes: String(value.notes ?? ""),
           revision: Number(value.revision),
           isOpeningBalance: value.isOpeningBalance === true,
+          ...(typeof value.planId === "string"
+            ? {
+                planId: value.planId,
+                planItemId:
+                  typeof value.planItemId === "string"
+                    ? value.planItemId
+                    : undefined,
+              }
+            : {}),
         }
       })
   for (const records of [data.tasks, data.attendees])
@@ -245,7 +284,25 @@ export function decodeWorkspace(raw: string): WorkspaceData {
   for (const records of [tasks, attendees, expenses])
     if (new Set(records.map((item) => item.id)).size !== records.length)
       throw new Error("Duplicate record identifiers were found.")
+  const plans = hasPlans ? (data.plans as unknown[]).map(parsePlannerPlan) : []
+  if (
+    new Set(plans.map((plan) => plan.id)).size !== plans.length ||
+    new Set(plans.map((plan) => plan.eventId)).size !== plans.length ||
+    plans.some((plan) => !ids.has(plan.eventId) || plan.revision < 1)
+  )
+    throw new Error(
+      "Planner drafts have duplicate IDs, events, or broken event links."
+    )
+  for (const records of [tasks, expenses])
+    for (const item of records) {
+      if (
+        item.planId !== undefined &&
+        (!string(item.planId, 100) || !string(item.planItemId, 100))
+      )
+        throw new Error("A generated record has invalid planner references.")
+    }
   const workspace: WorkspaceData = {
+    plans,
     events,
     expenses,
     tasks,
@@ -286,7 +343,7 @@ export function decodeWorkspace(raw: string): WorkspaceData {
   return reconciled
 }
 export function encodeWorkspace(data: WorkspaceData) {
-  return JSON.stringify({ version: 2, data })
+  return JSON.stringify({ version: 3, data })
 }
 export function readWorkspace(storage: StorageAdapter): WorkspaceData | null {
   const raw = storage.getItem(STORAGE_KEY)

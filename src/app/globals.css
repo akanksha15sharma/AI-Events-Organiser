@@ -5,6 +5,7 @@
 @import "../styles/workspace-polish.css";
 @import "../styles/event-management.css";
 @import "../styles/management-pages.css";
+@import "../styles/planner-studio.css";
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {

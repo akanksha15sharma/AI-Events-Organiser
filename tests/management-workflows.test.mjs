@@ -242,7 +242,7 @@ test("v1 migration preserves existing summaries and creates transparent opening 
   )
   assert.equal(migrated.expenses.length, 5)
   assert.ok(migrated.expenses.every((item) => item.isOpeningBalance))
-  assert.equal(JSON.parse(encodeWorkspace(migrated)).version, 2)
+  assert.equal(JSON.parse(encodeWorkspace(migrated)).version, 3)
   assert.deepEqual(decodeWorkspace(encodeWorkspace(migrated)), migrated)
 })
 test("editing an event preserves expense history unless the spending field changes", () => {

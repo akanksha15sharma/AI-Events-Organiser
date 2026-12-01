@@ -81,7 +81,14 @@ function RecordForm({ target }: { target: RecordDialog }) {
     const issues = validateRecord(
       target.kind,
       input,
-      { events, attendees, tasks, expenses, profile: workspace.profile },
+      {
+        events,
+        attendees,
+        tasks,
+        expenses,
+        plans: workspace.plans,
+        profile: workspace.profile,
+      },
       target.id
     )
     setErrors(issues)
