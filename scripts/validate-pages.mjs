@@ -154,3 +154,18 @@ assert.ok(
   "Landing persistence copy is outdated"
 )
 console.log("PASS dynamic detail route and browser-persistence disclosure")
+
+for (const [route, markers] of Object.entries({
+  attendees: ["Add attendee", "RSVP", "Guest directory"],
+  tasks: ["Add task", "Your planning checklist", "Board"],
+  calendar: ["Include task deadlines", "Agenda", "Create event"],
+  budget: ["Add expense", "Your expense ledger", "Pending commitments"],
+})) {
+  const html = readPage(route)
+  for (const marker of markers)
+    assert.ok(
+      html.includes(marker),
+      `${route}: management workflow marker missing: ${marker}`
+    )
+}
+console.log("PASS attendee, task, calendar and expense management controls")

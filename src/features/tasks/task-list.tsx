@@ -1,8 +1,10 @@
 "use client"
 
+import { useState } from "react"
 import { useWorkspace } from "@/features/workspace/workspace-provider"
 import { formatDate } from "@/features/workspace/demo-data"
 export function TaskList({ limit }: { limit?: number }) {
+  const [error, setError] = useState("")
   const { tasks, toggleTask, hydrated } = useWorkspace()
   if (!tasks.length)
     return (
@@ -15,6 +17,11 @@ export function TaskList({ limit }: { limit?: number }) {
     )
   return (
     <div className="task-list">
+      {error && (
+        <p className="form-error" role="alert">
+          {error}
+        </p>
+      )}
       {tasks.slice(0, limit).map((task) => (
         <label
           key={task.id}
@@ -24,7 +31,18 @@ export function TaskList({ limit }: { limit?: number }) {
             type="checkbox"
             disabled={!hydrated}
             checked={task.done}
-            onChange={() => toggleTask(task.id)}
+            onChange={() => {
+              try {
+                toggleTask(task.id)
+                setError("")
+              } catch (problem) {
+                setError(
+                  problem instanceof Error
+                    ? problem.message
+                    : "Unable to update task."
+                )
+              }
+            }}
           />
           <span className="task-copy">
             <strong>{task.title}</strong>

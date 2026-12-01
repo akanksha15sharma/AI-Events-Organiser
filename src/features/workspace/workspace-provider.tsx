@@ -7,6 +7,7 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react"
+import { applyRecordCommand } from "./management-model"
 import { applyEventCommand } from "./workspace-model"
 import {
   subscribe,
@@ -16,7 +17,14 @@ import {
   commitWorkspace,
   retrySave,
 } from "./workspace-store"
-import type { EventDraftDefaults, EventInput, Profile } from "./types"
+import type {
+  EventDraftDefaults,
+  EventInput,
+  Profile,
+  RecordKind,
+  RecordDialog,
+  RecordInput,
+} from "./types"
 function useWorkspaceState() {
   const snapshot = useSyncExternalStore(
     subscribe,
@@ -24,7 +32,9 @@ function useWorkspaceState() {
     getServerSnapshot
   )
   useEffect(connectWorkspace, [])
-  const { events, tasks, attendees, profile } = snapshot.data
+  const { events, tasks, attendees, expenses, profile } = snapshot.data
+  const [recordDialog, setRecordDialog] = useState<RecordDialog | null>(null)
+  const [recordDelete, setRecordDelete] = useState<RecordDialog | null>(null)
   const [search, setSearch] = useState("")
   const [createOpen, rawSetCreateOpen] = useState(false)
   const [createDefaults, setCreateDefaults] = useState<EventDraftDefaults>({})
@@ -105,24 +115,99 @@ function useWorkspaceState() {
     )
     setDeleteId(null)
     setNotice(
-      "Event and its linked task/profile records were removed from this workspace."
+      "Event and its linked task, guest and expense records were removed from this workspace."
     )
   }
+  function openRecord(
+    kind: RecordKind,
+    id?: string,
+    defaults: { eventId?: string; due?: string } = {}
+  ) {
+    const records =
+      kind === "attendee" ? attendees : kind === "task" ? tasks : expenses
+    const record = records.find((item) => item.id === id)
+    setRecordDialog({ kind, id, ...defaults, revision: record?.revision })
+  }
+  function requestRecordDelete(kind: RecordKind, id: string) {
+    const records =
+      kind === "attendee" ? attendees : kind === "task" ? tasks : expenses
+    setRecordDelete({
+      kind,
+      id,
+      revision: records.find((item) => item.id === id)?.revision,
+    })
+  }
+  function saveRecord(
+    kind: RecordKind,
+    input: RecordInput,
+    id?: string,
+    revision?: number
+  ) {
+    const nextId = id ?? crypto.randomUUID()
+    commitWorkspace((data) =>
+      applyRecordCommand(data, {
+        kind,
+        action: "save",
+        id: nextId,
+        input,
+        revision,
+        now: new Date().toISOString(),
+      })
+    )
+    setNotice(
+      `${kind === "attendee" ? "Guest" : kind === "task" ? "Task" : "Expense"} ${id ? "updated" : "created"}. Related totals have been refreshed.`
+    )
+    return nextId
+  }
+  function deleteRecord(target: RecordDialog) {
+    if (!target.id) return
+    commitWorkspace((data) =>
+      applyRecordCommand(data, {
+        kind: target.kind,
+        action: "delete",
+        id: target.id!,
+        revision: target.revision,
+        now: new Date().toISOString(),
+      })
+    )
+    setRecordDelete(null)
+    setNotice("Record removed. Related totals have been refreshed.")
+  }
   function toggleTask(id: string) {
-    commitWorkspace((data) => ({
-      ...data,
-      tasks: data.tasks.map((task) =>
-        task.id === id ? { ...task, done: !task.done } : task
-      ),
-    }))
+    const task = tasks.find((item) => item.id === id)
+    if (!task) return
+    saveRecord(
+      "task",
+      {
+        title: task.title,
+        eventId: task.eventId ?? "",
+        due: task.due,
+        priority: task.priority,
+        status: task.done ? "To do" : "Done",
+        assignee: task.assignee,
+        notes: task.notes,
+      },
+      id,
+      task.revision
+    )
   }
   function confirmAttendee(id: string) {
-    commitWorkspace((data) => ({
-      ...data,
-      attendees: data.attendees.map((person) =>
-        person.id === id ? { ...person, status: "Confirmed" } : person
-      ),
-    }))
+    const person = attendees.find((item) => item.id === id)
+    if (!person) return
+    saveRecord(
+      "attendee",
+      {
+        name: person.name,
+        email: person.email,
+        eventId: person.eventId ?? "",
+        status: "Confirmed",
+        phone: person.phone,
+        checkedIn: person.checkedIn,
+        notes: person.notes,
+      },
+      id,
+      person.revision
+    )
   }
   function setProfile(value: Profile) {
     commitWorkspace((data) => ({ ...data, profile: value }))
@@ -132,6 +217,15 @@ function useWorkspaceState() {
     tasks,
     attendees,
     profile,
+    expenses,
+    recordDialog,
+    setRecordDialog,
+    recordDelete,
+    setRecordDelete,
+    openRecord,
+    requestRecordDelete,
+    saveRecord,
+    deleteRecord,
     setProfile,
     search,
     setSearch,

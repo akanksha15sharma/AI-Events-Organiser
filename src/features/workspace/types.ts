@@ -19,6 +19,7 @@ export type OrganiserEvent = {
   createdAt?: string
   updatedAt?: string
   revision?: number
+  unlistedAttendees?: number
 }
 export type EventInput = Omit<
   OrganiserEvent,
@@ -32,6 +33,10 @@ export type Task = {
   due: string
   priority: "High" | "Medium" | "Low"
   done: boolean
+  status?: "To do" | "In progress" | "Done"
+  assignee?: string
+  notes?: string
+  revision?: number
 }
 export type Attendee = {
   id: string
@@ -39,8 +44,12 @@ export type Attendee = {
   email: string
   event: string
   eventId?: string
-  status: "Confirmed" | "Pending"
+  status: "Confirmed" | "Pending" | "Declined" | "Waitlisted"
   initials: string
+  phone?: string
+  notes?: string
+  checkedIn?: boolean
+  revision?: number
 }
 export type BudgetItem = {
   label: string
@@ -55,4 +64,49 @@ export type WorkspaceData = {
   tasks: Task[]
   attendees: Attendee[]
   profile: Profile
+  expenses: Expense[]
+}
+
+export type Expense = {
+  id: string
+  eventId: string
+  title: string
+  amount: number
+  category:
+    | "Venue"
+    | "Catering"
+    | "Marketing"
+    | "Speakers"
+    | "Travel"
+    | "Equipment"
+    | "Other"
+  date: string
+  vendor?: string
+  status: "Pending" | "Paid" | "Cancelled"
+  notes?: string
+  revision: number
+  isOpeningBalance?: boolean
+}
+export type AttendeeInput = Pick<
+  Attendee,
+  "name" | "email" | "status" | "phone" | "notes" | "checkedIn"
+> & { eventId: string }
+export type TaskInput = {
+  title: string
+  eventId: string
+  due: string
+  priority: Task["priority"]
+  status: "To do" | "In progress" | "Done"
+  assignee?: string
+  notes?: string
+}
+export type ExpenseInput = Omit<Expense, "id" | "revision" | "isOpeningBalance">
+export type RecordInput = AttendeeInput | TaskInput | ExpenseInput
+export type RecordKind = "attendee" | "task" | "expense"
+export type RecordDialog = {
+  kind: RecordKind
+  id?: string
+  eventId?: string
+  due?: string
+  revision?: number
 }

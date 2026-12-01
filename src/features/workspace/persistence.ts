@@ -1,5 +1,14 @@
+import {
+  migrateLegacyWorkspace,
+  reconcileWorkspace,
+  validRecordDate,
+  expenseCategories,
+  paymentStatuses,
+  rsvpStatuses,
+  taskStatuses,
+} from "./management-model.ts"
 import { cleanInput, validateEvent } from "./workspace-model.ts"
-import type { EventInput, WorkspaceData } from "./types.ts"
+import type { EventInput, WorkspaceData, Expense } from "./types.ts"
 export const STORAGE_KEY = "ai-event-organiser.workspace.v1"
 export interface StorageAdapter {
   getItem(key: string): string | null
@@ -12,11 +21,18 @@ const string = (value: unknown, max = 1000): value is string =>
   typeof value === "string" && value.length <= max
 export function decodeWorkspace(raw: string): WorkspaceData {
   const envelope: unknown = JSON.parse(raw)
-  if (!object(envelope) || envelope.version !== 1 || !object(envelope.data))
+  if (
+    !object(envelope) ||
+    (envelope.version !== 1 && envelope.version !== 2) ||
+    !object(envelope.data)
+  )
     throw new Error(
       "The saved workspace format is invalid or newer than this application."
     )
+  const legacy = envelope.version === 1
   const data = envelope.data
+  if (!legacy && !Array.isArray(data.expenses))
+    throw new Error("Expense records are missing from this workspace.")
   if (
     !Array.isArray(data.events) ||
     !Array.isArray(data.tasks) ||
@@ -27,7 +43,8 @@ export function decodeWorkspace(raw: string): WorkspaceData {
   if (
     data.events.length > 1000 ||
     data.tasks.length > 10000 ||
-    data.attendees.length > 10000
+    data.attendees.length > 10000 ||
+    (!legacy && (data.expenses as unknown[]).length > 10000)
   )
     throw new Error("The saved workspace exceeds supported record limits.")
   const events = data.events.map((value) => {
@@ -69,6 +86,10 @@ export function decodeWorkspace(raw: string): WorkspaceData {
       createdAt: value.createdAt,
       updatedAt: value.updatedAt,
       revision: value.revision,
+      unlistedAttendees:
+        typeof value.unlistedAttendees === "number"
+          ? value.unlistedAttendees
+          : undefined,
     }
   })
   if (new Set(events.map((event) => event.id)).size !== events.length)
@@ -80,8 +101,10 @@ export function decodeWorkspace(raw: string): WorkspaceData {
       !string(value.id, 100) ||
       !value.id ||
       !string(value.title, 300) ||
+      !value.title.trim() ||
       !string(value.event, 100) ||
       !string(value.due, 10) ||
+      !validRecordDate(value.due) ||
       typeof value.done !== "boolean" ||
       !["High", "Medium", "Low"].includes(String(value.priority)) ||
       (value.eventId !== undefined &&
@@ -95,6 +118,15 @@ export function decodeWorkspace(raw: string): WorkspaceData {
       eventId: value.eventId as string | undefined,
       due: value.due,
       done: value.done,
+      status:
+        value.status === undefined
+          ? value.done
+            ? ("Done" as const)
+            : ("To do" as const)
+          : (value.status as "To do" | "In progress" | "Done"),
+      assignee: typeof value.assignee === "string" ? value.assignee : "",
+      notes: typeof value.notes === "string" ? value.notes : "",
+      revision: typeof value.revision === "number" ? value.revision : 1,
       priority: value.priority as "High" | "Medium" | "Low",
     }
   })
@@ -104,10 +136,14 @@ export function decodeWorkspace(raw: string): WorkspaceData {
       !string(value.id, 100) ||
       !value.id ||
       !string(value.name, 100) ||
+      !value.name.trim() ||
       !string(value.email, 254) ||
+      !/^\S+@\S+\.\S+$/.test(value.email) ||
       !string(value.event, 100) ||
       !string(value.initials, 10) ||
-      !["Confirmed", "Pending"].includes(String(value.status)) ||
+      !rsvpStatuses.includes(
+        value.status as "Confirmed" | "Pending" | "Declined" | "Waitlisted"
+      ) ||
       (value.eventId !== undefined &&
         (!string(value.eventId, 100) || !ids.has(value.eventId)))
     )
@@ -119,7 +155,12 @@ export function decodeWorkspace(raw: string): WorkspaceData {
       event: value.event,
       eventId: value.eventId as string | undefined,
       initials: value.initials,
-      status: value.status as "Confirmed" | "Pending",
+      status: value.status as
+        "Confirmed" | "Pending" | "Declined" | "Waitlisted",
+      phone: typeof value.phone === "string" ? value.phone : "",
+      notes: typeof value.notes === "string" ? value.notes : "",
+      checkedIn: value.checkedIn === true,
+      revision: typeof value.revision === "number" ? value.revision : 1,
     }
   })
   if (
@@ -130,8 +171,83 @@ export function decodeWorkspace(raw: string): WorkspaceData {
     typeof data.profile.reminders !== "boolean"
   )
     throw new Error("The saved profile is invalid.")
-  return {
+  const expenses: Expense[] = legacy
+    ? []
+    : (data.expenses as unknown[]).map((value) => {
+        if (
+          !object(value) ||
+          !string(value.id, 100) ||
+          !value.id ||
+          !string(value.eventId, 100) ||
+          !ids.has(value.eventId) ||
+          !string(value.title, 150) ||
+          !value.title.trim() ||
+          typeof value.amount !== "number" ||
+          !Number.isFinite(value.amount) ||
+          value.amount <= 0 ||
+          Math.round(value.amount * 100) / 100 !== value.amount ||
+          value.amount > 100000000 ||
+          !expenseCategories.includes(value.category as Expense["category"]) ||
+          !paymentStatuses.includes(value.status as Expense["status"]) ||
+          !string(value.date, 10) ||
+          !validRecordDate(value.date) ||
+          !string(value.vendor ?? "", 150) ||
+          !string(value.notes ?? "", 2000) ||
+          !Number.isSafeInteger(value.revision) ||
+          Number(value.revision) < 1 ||
+          (value.isOpeningBalance !== undefined &&
+            typeof value.isOpeningBalance !== "boolean")
+        )
+          throw new Error("A saved expense is invalid.")
+        return {
+          id: value.id,
+          eventId: value.eventId,
+          title: value.title,
+          amount: value.amount,
+          date: value.date,
+          category: value.category as Expense["category"],
+          status: value.status as Expense["status"],
+          vendor: String(value.vendor ?? ""),
+          notes: String(value.notes ?? ""),
+          revision: Number(value.revision),
+          isOpeningBalance: value.isOpeningBalance === true,
+        }
+      })
+  for (const records of [data.tasks, data.attendees])
+    for (const item of records) {
+      if (
+        !object(item) ||
+        !string(item.notes ?? "", 2000) ||
+        (item.revision !== undefined &&
+          (!Number.isSafeInteger(item.revision) || Number(item.revision) < 1))
+      )
+        throw new Error("A record has invalid notes or revision.")
+    }
+  for (const task of data.tasks) {
+    if (
+      !object(task) ||
+      !string(task.assignee ?? "", 100) ||
+      (task.status !== undefined &&
+        !taskStatuses.includes(task.status as "To do" | "In progress" | "Done"))
+    )
+      throw new Error("A task workflow value is invalid.")
+  }
+  for (const person of data.attendees) {
+    if (
+      !object(person) ||
+      !string(person.phone ?? "", 40) ||
+      (person.checkedIn !== undefined &&
+        typeof person.checkedIn !== "boolean") ||
+      (person.checkedIn && person.status !== "Confirmed")
+    )
+      throw new Error("An attendee check-in is invalid.")
+  }
+  for (const records of [tasks, attendees, expenses])
+    if (new Set(records.map((item) => item.id)).size !== records.length)
+      throw new Error("Duplicate record identifiers were found.")
+  const workspace: WorkspaceData = {
     events,
+    expenses,
     tasks,
     attendees,
     profile: {
@@ -140,9 +256,37 @@ export function decodeWorkspace(raw: string): WorkspaceData {
       reminders: data.profile.reminders,
     },
   }
+  if (legacy) {
+    const migrated = migrateLegacyWorkspace(workspace)
+    if (
+      migrated.events.some((event) => Object.keys(validateEvent(event)).length)
+    )
+      throw new Error(
+        "Legacy guest records exceed their event capacity; the original copy has been preserved."
+      )
+    return migrated
+  }
+  const reconciled = reconcileWorkspace(workspace)
+  for (const event of workspace.events) {
+    const actual = reconciled.events.find((item) => item.id === event.id)!
+    if (
+      !Number.isSafeInteger(event.unlistedAttendees) ||
+      (event.unlistedAttendees ?? -1) < 0 ||
+      event.attendees !== actual.attendees ||
+      Math.round((event.spent ?? 0) * 100) !==
+        Math.round((actual.spent ?? 0) * 100)
+    )
+      throw new Error(
+        "Event summaries disagree with their RSVP or expense records."
+      )
+  }
+  for (const task of tasks)
+    if (task.done !== (task.status === "Done"))
+      throw new Error("A task completion value is inconsistent.")
+  return reconciled
 }
 export function encodeWorkspace(data: WorkspaceData) {
-  return JSON.stringify({ version: 1, data })
+  return JSON.stringify({ version: 2, data })
 }
 export function readWorkspace(storage: StorageAdapter): WorkspaceData | null {
   const raw = storage.getItem(STORAGE_KEY)

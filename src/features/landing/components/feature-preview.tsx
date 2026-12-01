@@ -15,6 +15,7 @@ import { useWorkspace } from "@/features/workspace/workspace-provider"
 import { formatMoney, formatDate } from "@/features/workspace/demo-data"
 import { EventPhoto } from "@/components/media/event-photo"
 export function FeaturePreview() {
+  const [error, setError] = useState("")
   const [tab, setTab] = useState("Overview")
   const { events, tasks, toggleTask, setCreateOpen, hydrated } = useWorkspace()
   const tabs = [
@@ -38,6 +39,11 @@ export function FeaturePreview() {
         </span>
         <Link href="/dashboard">Open dashboard</Link>
       </div>
+      {error && (
+        <p className="form-error" role="alert">
+          {error}
+        </p>
+      )}
       <div className="preview-tabs" role="tablist" aria-label="Feature preview">
         {tabs.map(({ name, icon: Icon }) => (
           <button
@@ -141,7 +147,18 @@ export function FeaturePreview() {
                     type="checkbox"
                     disabled={!hydrated}
                     checked={task.done}
-                    onChange={() => toggleTask(task.id)}
+                    onChange={() => {
+                      try {
+                        toggleTask(task.id)
+                        setError("")
+                      } catch (problem) {
+                        setError(
+                          problem instanceof Error
+                            ? problem.message
+                            : "Unable to update task."
+                        )
+                      }
+                    }}
                   />
                   <span>
                     <strong>{task.title}</strong>

@@ -240,8 +240,9 @@ function EventForm() {
         </label>
       </div>
       <p className="form-note">
-        Registration totals are editable summaries. The sample guest directory
-        is a separate set of individual profiles.
+        Registration totals include confirmed profiles plus an unlisted balance.
+        Confirmed profile changes adjust this total. Manage individual RSVPs in
+        Attendees.
       </p>
       <div className="form-grid">
         <label>

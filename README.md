@@ -67,3 +67,9 @@ See [architecture and interview notes](docs/architecture.md) and [dependency ver
 The public homepage is now `/`; the preserved dashboard overview is `/dashboard`. Other workspace URLs are unchanged. A route group separates the marketing layout from the workspace shell, while root-level providers preserve demo state across navigation.
 
 The long landing page includes local event photographs, bento features, interactive preview tabs, featured-event filters, categories, editable planning templates, native FAQs, detailed footer information and a downloadable checklist. See [design architecture and implementation notes](docs/design-architecture.md). Three AI-generated event scenes are stored locally as WebP assets and identified as illustrative in the footer.
+
+## Complete management workflows
+
+Attendees, tasks, calendar and budget now support event-scoped management and live record-derived charts. Guest RSVP/check-in updates reconcile registrations; paid ledger entries reconcile event spending. Existing browser data migrates to schema version 2 without losing its previous totals. See [management architecture, workflows and Mermaid diagrams](docs/management-workflows.md).
+
+The active `event-app` Git repository preserves the original scaffold history and targets `git@github.com:akanksha15sharma/AI-Events-Organiser.git`. The delivery workflow in `AGENTS.md` requires checks before committing and remote SHA verification after pushing.

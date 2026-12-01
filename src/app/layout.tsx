@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 
 import { ThemeProvider } from "@/components/providers/theme-provider"
+import { RecordDialogs } from "@/features/management/record-dialogs"
 import { CreateEventDialog } from "@/features/events/create-event-dialog"
 import { PersistenceStatus } from "@/features/workspace/persistence-status"
 import { EventDeleteDialog } from "@/features/events/event-delete-dialog"
@@ -45,6 +46,7 @@ export default function RootLayout({
             {children}
             <CreateEventDialog />
             <EventDeleteDialog />
+            <RecordDialogs />
             <PersistenceStatus />
             <WorkspaceNotice />
           </WorkspaceProvider>

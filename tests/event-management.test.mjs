@@ -262,7 +262,7 @@ test("persistence rejects corrupt, future, invalid and duplicate records without
   assert.equal(readWorkspace(storage).events.length, 5)
   for (const raw of [
     "not json",
-    JSON.stringify({ version: 2, data }),
+    JSON.stringify({ version: 99, data }),
     JSON.stringify({
       version: 1,
       data: { ...data, events: [data.events[0], data.events[0]] },
@@ -290,6 +290,7 @@ test("storage failure retains the previously saved bytes", () => {
       writeWorkspace(storage, {
         ...data,
         events: [],
+        expenses: [],
         tasks: [],
         attendees: [],
       }),

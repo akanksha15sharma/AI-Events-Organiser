@@ -1,3 +1,5 @@
+> Superseded where noted: the current management layer uses schema version 2, an expense ledger and RSVP-derived totals. See [management workflows](management-workflows.md) for migration, CRUD and current data-flow rules.
+
 # Persistent frontend event management
 
 ## Where to run the application

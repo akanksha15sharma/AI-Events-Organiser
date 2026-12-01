@@ -1,3 +1,8 @@
+import {
+  migrateLegacyWorkspace,
+  reconcileWorkspace,
+  paidTotal,
+} from "./management-model.ts"
 import { demoEvents, demoTasks, demoAttendees } from "./demo-data.ts"
 import type { EventInput, OrganiserEvent, WorkspaceData } from "./types.ts"
 export const statuses = [
@@ -111,8 +116,9 @@ export function seedWorkspace(): WorkspaceData {
     updatedAt: "2026-11-30T00:00:00.000Z",
     revision: 1,
   }))
-  return {
+  return migrateLegacyWorkspace({
     events,
+    expenses: [],
     tasks: demoTasks.map((task) => ({
       ...task,
       eventId: events.find((event) => event.title === task.event)?.id,
@@ -126,7 +132,7 @@ export function seedWorkspace(): WorkspaceData {
       email: "akanksha@example.com",
       reminders: true,
     },
-  }
+  })
 }
 export type EventCommand =
   | { type: "create"; input: EventInput; id: string; now: string }
@@ -163,6 +169,7 @@ export function applyEventCommand(
     return {
       ...data,
       events: data.events.filter((event) => event.id !== command.id),
+      expenses: data.expenses.filter((item) => item.eventId !== command.id),
       tasks: data.tasks.filter((task) => task.eventId !== command.id),
       attendees: data.attendees.filter(
         (person) => person.eventId !== command.id
@@ -189,15 +196,70 @@ export function applyEventCommand(
         : command.id
   if (command.type !== "edit" && data.events.some((event) => event.id === id))
     throw new Error("An event with this identifier already exists.")
+  const confirmed =
+    command.type === "edit"
+      ? data.attendees.filter(
+          (person) => person.eventId === id && person.status === "Confirmed"
+        ).length
+      : 0
+  if (input.attendees < confirmed)
+    throw new Error(
+      `At least ${confirmed} confirmed guest profiles are linked. Update their RSVP status before lowering the summary.`
+    )
+  let expenses = [...data.expenses]
+  if (
+    command.type !== "edit" ||
+    Math.round((input.spent ?? 0) * 100) !==
+      Math.round((current!.spent ?? 0) * 100)
+  ) {
+    const priorOpening = data.expenses.find(
+      (item) =>
+        item.eventId === id && item.isOpeningBalance && item.status === "Paid"
+    )
+    const tracked = paidTotal(
+      data.expenses.filter((item) => item.id !== priorOpening?.id),
+      id
+    )
+    if ((input.spent ?? 0) < tracked)
+      throw new Error(
+        "Paid expense records exceed this spending value. Edit the expense ledger to reduce spending."
+      )
+    const openingAmount = Math.round(((input.spent ?? 0) - tracked) * 100) / 100
+    expenses = data.expenses.filter((item) => item.id !== priorOpening?.id)
+    if (openingAmount > 0) {
+      const baseId = `opening-${id}`
+      expenses.push({
+        id:
+          priorOpening?.id ??
+          (expenses.some((item) => item.id === baseId)
+            ? `${baseId}-${current?.revision ?? 1}`
+            : baseId),
+        eventId: id,
+        title: priorOpening?.title ?? "Previous spending balance",
+        amount: openingAmount,
+        category: priorOpening?.category ?? "Other",
+        date: priorOpening?.date ?? input.date,
+        vendor: priorOpening?.vendor ?? "",
+        status: "Paid",
+        notes:
+          priorOpening?.notes ??
+          "Opening spending balance recorded through the event form.",
+        isOpeningBalance: true,
+        revision: (priorOpening?.revision ?? 0) + 1,
+      })
+    }
+  }
   const event: OrganiserEvent = {
     ...cleanInput(input),
+    unlistedAttendees: input.attendees - confirmed,
     id,
     createdAt: command.type === "edit" ? current!.createdAt : command.now,
     updatedAt: command.now,
     revision: command.type === "edit" ? (current!.revision ?? 1) + 1 : 1,
   }
-  return {
+  return reconcileWorkspace({
     ...data,
+    expenses,
     events:
       command.type === "edit"
         ? data.events.map((item) => (item.id === id ? event : item))
@@ -214,7 +276,7 @@ export function applyEventCommand(
             person.eventId === id ? { ...person, event: event.title } : person
           )
         : data.attendees,
-  }
+  })
 }
 export type EventFilters = {
   search?: string

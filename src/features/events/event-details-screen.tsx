@@ -174,8 +174,8 @@ export function EventDetailsScreen() {
           <div className="detail-body">
             <h3>{linkedAttendees.length} linked guest profiles</h3>
             <p className="muted">
-              Individual profiles are a subset of the event’s editable
-              registration summary.
+              Confirmed profiles contribute to registrations. Older unlisted
+              registrations remain as a preserved balance.
             </p>
             {linkedAttendees.slice(0, 4).map((person) => (
               <div className="linked-item" key={person.id}>

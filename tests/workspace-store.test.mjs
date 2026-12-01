@@ -37,7 +37,13 @@ async function store(storage) {
 }
 test("hydration loads persisted empty records before any initial seed can overwrite them", async () => {
   const storage = new MemoryStorage(),
-    empty = { ...seedWorkspace(), events: [], tasks: [], attendees: [] }
+    empty = {
+      ...seedWorkspace(),
+      events: [],
+      tasks: [],
+      attendees: [],
+      expenses: [],
+    }
   storage.setItem(STORAGE_KEY, encodeWorkspace(empty))
   const workspaceStore = await store(storage)
   assert.equal(workspaceStore.getServerSnapshot().hydrated, false)

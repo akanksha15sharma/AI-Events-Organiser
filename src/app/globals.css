@@ -4,6 +4,7 @@
 @import "../styles/landing.css";
 @import "../styles/workspace-polish.css";
 @import "../styles/event-management.css";
+@import "../styles/management-pages.css";
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {

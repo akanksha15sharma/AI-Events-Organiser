@@ -4,7 +4,7 @@ import { useRef, useState } from "react"
 import { CalendarDays, Download, Heart, X, Sparkles } from "lucide-react"
 const policies = {
   Privacy:
-    "This is a frontend-only demonstration. Events, custom covers, tasks, attendee profile confirmations and workspace preferences are saved in versioned browser local storage on this device. The theme is stored separately by next-themes. Planner briefs remain in memory. Deleting site data removes browser records; there is no account sync or server backup. There is no connected account, application database, analytics service or AI provider. Images are bundled locally. The browser may prefetch application pages for navigation.",
+    "This is a frontend-only demonstration. Events, custom covers, tasks, attendee RSVPs, check-ins, expense records and workspace preferences are saved in versioned browser local storage on this device. The theme is stored separately by next-themes. Planner briefs remain in memory. Deleting site data removes browser records; there is no account sync or server backup. There is no connected account, application database, analytics service or AI provider. Images are bundled locally. The browser may prefetch application pages for navigation.",
   "About this demo":
     "AI Event Organiser is a demonstration workspace for exploring event planning interfaces. Events, people, budgets and photography are illustrative. The AI Planner uses a local template, not an AI model. No bookings, tickets, payment processing, invitations or email services are connected.",
   "Image credits":

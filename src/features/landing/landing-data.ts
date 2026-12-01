@@ -72,7 +72,7 @@ export const faqs = [
   {
     question: "Will my events be saved when I leave?",
     answer:
-      "Events, covers, tasks, guest profile confirmations and workspace preferences are saved in browser local storage. They survive refreshes on this device. They are not synced to an account or other devices. The app warns if browser storage is full, blocked or unreadable.",
+      "Events, covers, tasks, guest RSVPs, check-ins, expenses and workspace preferences are saved in browser local storage. They survive refreshes on this device. They are not synced to an account or other devices. The app warns if browser storage is full, blocked or unreadable.",
   },
   {
     question: "Can I use a template for my own event?",

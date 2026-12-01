@@ -4,8 +4,15 @@ import { usePathname, useRouter } from "next/navigation"
 import { Trash2, X } from "lucide-react"
 import { useWorkspace } from "@/features/workspace/workspace-provider"
 export function EventDeleteDialog() {
-  const { events, tasks, attendees, deleteId, setDeleteId, deleteEvent } =
-    useWorkspace()
+  const {
+    events,
+    tasks,
+    attendees,
+    expenses,
+    deleteId,
+    setDeleteId,
+    deleteEvent,
+  } = useWorkspace()
   const dialog = useRef<HTMLDialogElement>(null)
   const router = useRouter()
   const pathname = usePathname()
@@ -64,7 +71,9 @@ export function EventDeleteDialog() {
             {tasks.filter((task) => task.eventId === event.id).length} linked
             tasks and{" "}
             {attendees.filter((person) => person.eventId === event.id).length}{" "}
-            attendee profiles.
+            attendee profiles and{" "}
+            {expenses.filter((item) => item.eventId === event.id).length}{" "}
+            expenses.
           </p>
           <p className="muted">
             Other events are unchanged. This cannot be undone. You can duplicate
