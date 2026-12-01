@@ -1,18 +1,10 @@
 # AI Event Organiser
 
-The TypeScript `event-app` is the main application. Run all commands from this directory:
+A frontend-only event planning workspace built with Next.js App Router, React, TypeScript and Tailwind CSS. It includes a public landing page, event dashboard and management routes for events, attendees, tasks, calendar, budget, settings and the rule-based AI Planner. Workspace records persist in this browser using versioned local storage. The planner uses transparent local rules; there is no backend, account system, database or model API.
 
-```text
-/home/akanksha1508/Documents/AI Event-Organiser/event-app
-```
+## Run locally
 
-This is the active TypeScript application in the current workspace. The latest landing/dashboard source was copied here from the prior hyphenated workspace before adding persistent event management. The sibling JavaScript scaffold is preserved. Do not create a root `app/` directory: it would take precedence over `src/app/`.
-
-See [persistent event management and Mermaid diagrams](docs/event-management.md) for the current architecture. Earlier design notes describe the previous in-memory stage and are historical where superseded here.
-
-## Local development
-
-Use Node.js 22 (`.nvmrc` records the version used for validation) and npm 9 or later.
+Use Node.js 22 and npm 9 or later.
 
 ```bash
 nvm use
@@ -20,60 +12,51 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:3000. No environment variables, database, authentication, or AI credentials are needed for the current frontend foundation.
+Open http://localhost:3000. No environment variables are required.
 
 ```bash
-npm run lint          # Next.js, React, accessibility and TypeScript lint rules
-npm run typecheck     # Generate Next.js route types, then run strict TypeScript
-npm run build         # Production compilation and prerendering
-npm run start         # Serve the production build
-npm run format:check  # Check formatting
-npm run format        # Apply formatting
-npm run test          # Domain and browser-storage unit tests
-npm run check         # All validation checks
-npm run validate:pages # Validate generated routes and local assets after building
+npm run check          # lint, tests, typecheck, production build and page/format checks
+npm run test           # domain and browser-storage tests
+npm run build          # production build
+npm run start          # serve the production build
+npm run format         # format source files
 ```
 
-## Source structure
+## Application structure
 
 ```text
 src/
-  app/                       Next.js routes, global CSS and root layout
-  components/
-    layout/                  Shared application shell
-    providers/               Client-side context integrations
-    ui/                      Reusable Base UI/shadcn primitives
-    theme-toggle.tsx         Visible theme control
-  config/site.ts             Shared product name and metadata description
-  config/navigation.ts       Shared navigation and route labels
-  features/dashboard/        Overview composition and shared panels
-  features/workspace/        Typed fixtures and shared in-memory state
-  features/{domain}/         Events, calendar, planner and other screens
-  hooks/                     Reserved for reusable application hooks
-  lib/                       Shared non-UI utilities
-public/                      Static files served by URL
+├── app/                         App Router routes, layouts and global styles
+├── components/                  Shared layout, media, providers and UI primitives
+├── config/                      Site metadata, navigation and event imagery
+├── features/                    Business capabilities grouped by domain
+│   ├── landing/                  Public marketing page and sections
+│   ├── dashboard/                Workspace overview and panels
+│   ├── events/                   Event list, forms, details and cover handling
+│   ├── planner/                  Rule generator, editor, schema and applied view
+│   ├── attendees/                Guest and RSVP management
+│   ├── tasks/                    Task workflows
+│   ├── calendar/                 Calendar and agenda
+│   ├── budget/                   Expense ledger and summaries
+│   ├── settings/                 Workspace preferences
+│   ├── management/               Shared record dialogs and management UI
+│   └── workspace/                Domain types, commands, state and persistence
+├── lib/                          Shared small utilities
+└── styles/                       Feature-specific stylesheets
+public/                           Local images and downloadable assets
+scripts/                          TypeScript test loader and page validation
+ tests/                            Domain and persistence regression tests
+docs/
+├── management-workflows.md       Shared record lifecycle and data flow
+└── planner-workflows.md          Planner rules, application flow and interview notes
 ```
 
-Imports beginning with `@/` resolve to `src/`. shadcn and Prettier also point to the relocated stylesheet. Global design tokens use system fonts so builds do not fetch Google Fonts.
+`@/` imports resolve to `src/`. Routes under `src/app` compose feature screens; feature folders own domain UI and logic. Shared workspace commands validate changes and publish them through the workspace provider to browser storage. Dashboard, event detail, calendar, task and budget views read the same records.
 
-The application now contains a responsive frontend dashboard with eight routes, in-memory event creation, event filtering, a browsable calendar, tasks, attendee samples, budget summaries, settings and a local planner simulation. Authentication, database persistence, real AI calls, email and payments are not implemented. Events, covers, tasks, attendee confirmations and profile preferences persist in this browser; theme preferences are stored separately. The planner remains a local simulation.
+## Documentation
 
-See [dashboard architecture, routes, workflows and interview answers](docs/dashboard-interview.md) for the current implementation. The original foundation architecture notes describe the earlier setup phase.
+[Management workflow](docs/management-workflows.md) explains persistent records and includes data-flow diagrams. [Planner workflow](docs/planner-workflows.md) documents rule-based generation, editing, application and limitations. These guides describe the current architecture and are useful for placement interviews.
 
-See [architecture and interview notes](docs/architecture.md) and [dependency verification](docs/dependency-verification.md).
+## Project history
 
-## Landing page and refreshed workspace
-
-The public homepage is now `/`; the preserved dashboard overview is `/dashboard`. Other workspace URLs are unchanged. A route group separates the marketing layout from the workspace shell, while root-level providers preserve demo state across navigation.
-
-The long landing page includes local event photographs, bento features, interactive preview tabs, featured-event filters, categories, editable planning templates, native FAQs, detailed footer information and a downloadable checklist. See [design architecture and implementation notes](docs/design-architecture.md). Three AI-generated event scenes are stored locally as WebP assets and identified as illustrative in the footer.
-
-## Complete management workflows
-
-Attendees, tasks, calendar and budget now support event-scoped management and live record-derived charts. Guest RSVP/check-in updates reconcile registrations; paid ledger entries reconcile event spending. Existing browser data migrates to schema version 2 without losing its previous totals. See [management architecture, workflows and Mermaid diagrams](docs/management-workflows.md).
-
-The active `event-app` Git repository preserves the original scaffold history and targets `git@github.com:akanksha15sharma/AI-Events-Organiser.git`. The delivery workflow in `AGENTS.md` requires checks before committing and remote SHA verification after pushing.
-
-## Event-specific rule-based planner
-
-The planner now generates editable schedules, task suggestions, budget estimates and checklists from an existing event. Save a draft or review and apply selected parts to the shared workspace. Drafts and applied plans persist locally in schema version 3, with migrations from previous versions. See [planner architecture, workflow and interview preparation](docs/planner-workflows.md) for Mermaid diagrams, consistency rules and limitations.
+The active TypeScript app is `event-app`. The sibling JavaScript scaffold remains preserved. Git history is retained and the configured remote is `git@github.com:akanksha15sharma/AI-Events-Organiser.git`.
